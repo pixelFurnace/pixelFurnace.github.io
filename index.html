@@ -1,129 +1,394 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>pixelFurnace</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #232526, #414345);
-      color: #fff;
-      line-height: 1.6;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Telegram Mini App</title>
+    <!-- Подключаем официальный SDK Telegram Web App -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* предотвращает выделение текста как в нативном приложении */
+        }
 
-    header {
-      background: #111;
-      padding: 20px;
-      position: fixed;
-      width: 100%;
-      top: 0;
-      z-index: 1000;
-    }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            padding: 20px;
+            transition: background 0.2s ease, color 0.2s ease;
+            min-height: 100vh;
+        }
 
-    nav {
-      max-width: 960px;
-      margin: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
 
-    nav a {
-      color: #fff;
-      text-decoration: none;
-      margin-left: 20px;
-      font-weight: bold;
-      transition: color 0.3s ease;
-    }
+        .card {
+            background: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: background 0.2s ease;
+        }
 
-    nav a:hover {
-      color: #ff9800;
-    }
+        .header {
+            text-align: center;
+            margin-bottom: 8px;
+        }
 
-    section {
-      max-width: 960px;
-      margin: 100px auto;
-      padding: 60px 20px;
-      opacity: 0;
-      transform: translateY(50px);
-      transition: all 0.8s ease-out;
-    }
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: var(--tg-theme-button-color, #3390ec);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 40px;
+            font-weight: 600;
+            color: white;
+            text-transform: uppercase;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
 
-    section.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--tg-theme-text-color);
+        }
 
-    h1, h2 {
-      text-align: center;
-      margin-bottom: 20px;
-    }
+        .subtitle {
+            color: var(--tg-theme-hint-color, #8e8e93);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
 
-    footer {
-      text-align: center;
-      padding: 20px;
-      background: #111;
-      color: #aaa;
-      margin-top: 50px;
-    }
-  </style>
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--tg-theme-section-separator-color, rgba(0,0,0,0.1));
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: var(--tg-theme-hint-color, #8e8e93);
+            font-size: 15px;
+        }
+
+        .info-value {
+            font-weight: 500;
+            color: var(--tg-theme-text-color);
+            font-size: 15px;
+            word-break: break-word;
+            text-align: right;
+            max-width: 60%;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .tg-button {
+            background: var(--tg-theme-button-color, #3390ec);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            border-radius: 14px;
+            padding: 14px 20px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.1s ease;
+            width: 100%;
+            text-align: center;
+        }
+
+        .tg-button:active {
+            opacity: 0.7;
+            transform: scale(0.98);
+        }
+
+        .tg-button-secondary {
+            background: transparent;
+            color: var(--tg-theme-link-color, #3390ec);
+            border: 1px solid var(--tg-theme-link-color, #3390ec);
+        }
+
+        .status-msg {
+            background: var(--tg-theme-bg-color, #ffffff);
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: var(--tg-theme-text-color);
+            border-left: 3px solid var(--tg-theme-button-color, #3390ec);
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--tg-theme-hint-color);
+            margin-top: 20px;
+            padding: 16px 0;
+        }
+
+        /* адаптация под безопасные зоны (iPhone) */
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+        }
+    </style>
 </head>
 <body>
+    <div class="container safe-bottom">
+        <div class="card">
+            <div class="header">
+                <div class="avatar" id="userAvatar">👤</div>
+                <h1 id="greeting">Добро пожаловать!</h1>
+                <div class="subtitle">Telegram Mini App</div>
+            </div>
+            <div class="info-row">
+                <span class="info-label">ID пользователя</span>
+                <span class="info-value" id="userId">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Имя</span>
+                <span class="info-value" id="userName">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Username</span>
+                <span class="info-value" id="userUsername">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Язык</span>
+                <span class="info-value" id="userLang">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Тема Telegram</span>
+                <span class="info-value" id="themeMode">—</span>
+            </div>
+        </div>
 
-<header>
-  <nav>
-    <div><strong>pixelFurnace</strong></div>
-    <div>
-      <a href="#about">О сайте</a>
-      <a href="#projects">Проекты</a>
-      <a href="#contact">Контакты</a>
+        <div class="card">
+            <div class="button-group">
+                <button class="tg-button" id="sendDataBtn">📨 Отправить данные боту</button>
+                <button class="tg-button tg-button-secondary" id="closeBtn">✖️ Закрыть приложение</button>
+            </div>
+            <div id="statusMessage" class="status-msg" style="display: none;"></div>
+        </div>
+
+        <footer>
+            🔹 Работает через GitHub Pages<br>
+            🔹 Данные передаются в Telegram бота
+        </footer>
     </div>
-  </nav>
-</header>
 
-<section id="about">
-  <h2>О сайте</h2>
-  <p>Этот сайт создан через Termux и GitHub Pages. Он демонстрирует, как легко развернуть красивый сайт прямо с телефона!</p>
-</section>
+    <script>
+        // Получаем объект WebApp из глобального контекста Telegram
+        const tg = window.Telegram.WebApp;
+        
+        // DOM элементы
+        const userIdSpan = document.getElementById('userId');
+        const userNameSpan = document.getElementById('userName');
+        const userUsernameSpan = document.getElementById('userUsername');
+        const userLangSpan = document.getElementById('userLang');
+        const themeModeSpan = document.getElementById('themeMode');
+        const greetingEl = document.getElementById('greeting');
+        const userAvatar = document.getElementById('userAvatar');
+        const sendDataBtn = document.getElementById('sendDataBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const statusMsgDiv = document.getElementById('statusMessage');
 
-<section id="projects">
-  <h2>Проекты</h2>
-  <p>Здесь скоро появятся мои проекты: от скриптов до веб-приложений и автоматизации.</p>
-</section>
+        // Функция для отображения временного статуса
+        function showStatus(message, isError = false) {
+            statusMsgDiv.textContent = message;
+            statusMsgDiv.style.display = 'block';
+            statusMsgDiv.style.borderLeftColor = isError ? '#e53935' : 'var(--tg-theme-button-color, #3390ec)';
+            // Автоматически скрыть через 3 секунды
+            setTimeout(() => {
+                if (statusMsgDiv.style.display === 'block') {
+                    statusMsgDiv.style.display = 'none';
+                }
+            }, 3000);
+        }
 
-<section id="contact">
-  <h2>Контакты</h2>
-  <p>Связаться со мной можно через GitHub или Telegram (добавь ссылки при желании).</p>
-</section>
-
-<footer>
-  &copy; 2025 pixelFurnace. Все права защищены.
-</footer>
-
-<script>
-  // Анимация появления при прокрутке
-  const sections = document.querySelectorAll("section");
-  const options = {
-    threshold: 0.1
-  };
-
-  const observer = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        obs.unobserve(entry.target);
-      }
-    });
-  }, options);
-
-  sections.forEach(section => {
-    observer.observe(section);
-  });
-</script>
-
+        // Инициализация приложения и получение данных пользователя
+        function initApp() {
+            // Расширяем приложение на весь доступный экран (без полосы заголовка)
+            tg.expand();
+            
+            // Включаем основную кнопку (пример, можем управлять ею)
+            // Но для демонстрации используем свои кнопки, главную кнопку можно включить по желанию
+            tg.MainButton.setText("Главная кнопка");
+            tg.MainButton.onClick(() => {
+                sendEventToBot("Пользователь нажал на MAIN BUTTON");
+                showStatus("✅ Главная кнопка сработала! Данные отправлены.");
+            });
+            // По желанию можно показать MainButton, но в этом примере оставим скрытой,
+            // чтобы не мешать кастомным кнопкам. Раскомментируйте если нужно:
+            // tg.MainButton.show();
+            
+            // Получаем информацию о пользователе из initDataUnsafe (если бот передал данные)
+            const initDataUnsafe = tg.initDataUnsafe || {};
+            const user = initDataUnsafe.user || {};
+            
+            // Заполняем данные пользователя
+            if (user && user.id) {
+                userIdSpan.textContent = user.id;
+                const firstName = user.first_name || '';
+                const lastName = user.last_name || '';
+                const fullName = `${firstName} ${lastName}`.trim();
+                userNameSpan.textContent = fullName || 'Не указано';
+                userUsernameSpan.textContent = user.username ? `@${user.username}` : '—';
+                userLangSpan.textContent = user.language_code || 'ru';
+                greetingEl.textContent = `Привет, ${firstName || 'гость'}!`;
+                
+                // Создаём аватар из первой буквы имени или используем эмодзи
+                if (firstName) {
+                    const firstLetter = firstName.charAt(0).toUpperCase();
+                    userAvatar.textContent = firstLetter;
+                } else {
+                    userAvatar.textContent = '✨';
+                }
+            } else {
+                // Если пользователь не авторизован (например, в режиме предпросмотра вне Telegram)
+                userIdSpan.textContent = 'Не авторизован';
+                userNameSpan.textContent = 'Тестовый режим';
+                userUsernameSpan.textContent = '—';
+                userLangSpan.textContent = '—';
+                greetingEl.textContent = '👋 Режим просмотра';
+                userAvatar.textContent = '📱';
+                showStatus('ℹ️ Запущено вне Telegram или без данных пользователя. Для полноценной работы откройте через бота.', false);
+            }
+            
+            // Определяем текущую тему (светлая/темная)
+            const colorScheme = tg.colorScheme || 'light';
+            themeModeSpan.textContent = colorScheme === 'dark' ? '🌙 Темная' : '☀️ Светлая';
+            
+            // Применяем CSS-переменные темы Telegram (уже применены через style body)
+            document.body.style.backgroundColor = 'var(--tg-theme-bg-color)';
+            
+            // Уведомляем бота о том, что приложение готово (опционально, но хороший тон)
+            tg.ready();
+            
+            // Дополнительно: можно отправить событие при старте, если нужно уведомить бота
+            // Но обычно бот сам видит событие open. Отправим неявно, но для демонстрации покажем
+            console.log('Mini App инициализирован, данные пользователя:', user);
+        }
+        
+        // Функция отправки данных боту (через метод sendData)
+        function sendEventToBot(customMessage = null, additionalPayload = {}) {
+            // Формируем полезные данные: можно отправить любую структуру JSON
+            const initDataUnsafe = tg.initDataUnsafe || {};
+            const user = initDataUnsafe.user || {};
+            
+            const payload = {
+                event: "user_action",
+                timestamp: new Date().toISOString(),
+                message: customMessage || "Пользователь нажал на кнопку отправки",
+                user_info: {
+                    id: user.id || null,
+                    first_name: user.first_name || null,
+                    username: user.username || null,
+                    language_code: user.language_code || null
+                },
+                ...additionalPayload
+            };
+            
+            // Отправляем данные боту через WebApp.sendData
+            // Бот получит их в виде строки в поле 'data' в Update (при использовании web_app_data)
+            try {
+                tg.sendData(JSON.stringify(payload));
+                console.log('Данные отправлены боту:', payload);
+                // Показываем статус только если это не вызов из MainButton (там своё сообщение)
+                if (!customMessage || !customMessage.includes('Главная кнопка')) {
+                    showStatus('📤 Данные успешно отправлены боту!');
+                }
+            } catch (error) {
+                console.error('Ошибка отправки данных:', error);
+                showStatus('❌ Ошибка при отправке данных боту', true);
+            }
+        }
+        
+        // Обработчик на кастомную кнопку "Отправить данные боту"
+        function onSendData() {
+            // Дополнительно добавим информацию о действии с кнопкой
+            sendEventToBot("Пользователь нажал 'Отправить данные боту'", { action: "send_data_click" });
+            // Также можно показать всплывающее уведомление (Haptic feedback если поддерживается)
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+            // Меняем текст временно для визуальной обратной связи
+            const originalText = sendDataBtn.innerText;
+            sendDataBtn.innerText = '✓ Отправлено!';
+            setTimeout(() => {
+                sendDataBtn.innerText = originalText;
+            }, 1000);
+        }
+        
+        // Закрытие приложения
+        function onCloseApp() {
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('medium');
+            }
+            tg.close();
+        }
+        
+        // Следим за изменением темы в реальном времени (если пользователь переключит тему внутри WebView)
+        tg.onEvent('themeChanged', () => {
+            // Обновляем отображение темы
+            const newColorScheme = tg.colorScheme;
+            themeModeSpan.textContent = newColorScheme === 'dark' ? '🌙 Темная' : '☀️ Светлая';
+            // CSS переменные обновляются автоматически Telegram WebView, но можно принудительно перекрасить элементы
+            document.body.style.backgroundColor = 'var(--tg-theme-bg-color)';
+            showStatus(`Тема изменена: ${newColorScheme === 'dark' ? 'темная' : 'светлая'}`, false);
+        });
+        
+        // При изменении размера окна (например, открытие клавиатуры) можно адаптироваться
+        tg.onEvent('viewportChanged', () => {
+            // Просто для логирования, здесь можно скорректировать позиционирование
+            console.log('Viewport изменён');
+        });
+        
+        // Добавляем обработчики событий кнопок
+        sendDataBtn.addEventListener('click', onSendData);
+        closeBtn.addEventListener('click', onCloseApp);
+        
+        // Запускаем инициализацию после полной загрузки DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            // Если есть параметр запуска (start_param) - можно обработать
+            const startParam = tg.initDataUnsafe?.start_param;
+            if (startParam) {
+                console.log('Получен start_param:', startParam);
+                showStatus(`🚀 Запуск с параметром: ${startParam}`);
+                // При желании можно отправить событие боту с параметром запуска
+                sendEventToBot(`Приложение открыто с параметром: ${startParam}`, { start_param: startParam });
+            }
+        });
+        
+        // Дополнительная безопасность: предотвращаем случайное закрытие свайпом (по желанию)
+        // Telegram WebApp сам обрабатывает навигацию, здесь ничего не делаем.
+        
+        // Экспортируем глобальные методы для отладки (необязательно)
+        window.debugTelegramApp = {
+            tg,
+            sendData: sendEventToBot,
+            close: onCloseApp
+        };
+    </script>
 </body>
 </html>
-
